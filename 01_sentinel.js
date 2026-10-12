@@ -1,4 +1,30 @@
-function draw(bitmap) {}
+const r = require("raylib");
+const { wolverine } = require("./wolverine.js");
+
+function drawWolverine(b) {
+  for (let i = 0; i < wolverine.points.length; i++) {
+    for (let j = 0; j < wolverine.points[0].length; j++) {
+      const color = {
+        r: wolverine.points[i][j],
+        g: wolverine.points[i][j],
+        b: wolverine.points[i][j],
+        a: 255,
+      }
+      const x = j * b.pixelWidth;
+      const y = i * b.pixelHeight;
+      r.DrawRectangle(x, y, 30, 30, color);
+    }
+  }
+}
+
+function draw(bitmap) {
+  r.BeginDrawing();
+  r.ClearBackground(r.WHITE);
+
+  drawWolverine(bitmap);
+
+  r.EndDrawing();
+}
 
 function teardown() {
   r.CloseWindow();
@@ -12,7 +38,22 @@ function loop(bitmap) {
 }
 
 function setup() {
-  const bitmap = {};
+  const WIDTH = 900;
+  const HEIGHT = 900;
+  const TITLE = "Sentinel";
+  const FPS = 60;
+  const pixelWidth = WIDTH / wolverine.width;
+  const pixelHeight = HEIGHT / wolverine.height;
+
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(WIDTH, HEIGHT, TITLE);
+  r.SetTargetFPS(FPS);
+
+  const bitmap = {
+    pixelWidth,
+    pixelHeight,
+  };
+
   return bitmap;
 }
 
