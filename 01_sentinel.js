@@ -1,20 +1,19 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function drawWolverine(b) {
-  for (let i = 0; i < wolverine.points.length; i++) {
-    for (let j = 0; j < wolverine.points[0].length; j++) {
-      const color = {
-        r: wolverine.points[i][j],
-        g: wolverine.points[i][j],
-        b: wolverine.points[i][j],
-        a: 255,
-      }
-      const x = j * b.pixelWidth;
-      const y = i * b.pixelHeight;
-      r.DrawRectangle(x, y, 30, 30, color);
-    }
+function getColor(i, j) {
+  return {
+    r: wolverine.points[i][j],
+    g: wolverine.points[i][j],
+    b: wolverine.points[i][j],
+    a: 255,
   }
+}
+
+function drawWolverine(b) {
+  const x = j * b.pixelWidth;
+  const y = i * b.pixelHeight;
+  r.DrawRectangle(x, y, b.pixelWidth, b.pixelHeight, color);
 }
 
 function draw(bitmap) {
@@ -22,6 +21,12 @@ function draw(bitmap) {
   r.ClearBackground(r.WHITE);
 
   drawWolverine(bitmap);
+  for (let i = 0; i < wolverine.points.length; i++) {
+    for (let j = 0; j < wolverine.points[0].length; j++) {
+      const color = getColor(i, j);
+      drawPixel(i, j, color);
+    }
+  }
 
   r.EndDrawing();
 }
