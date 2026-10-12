@@ -1,29 +1,29 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function getColor(i, j) {
+function getColor(i, j, bitmap) {
   return {
-    r: wolverine.points[i][j],
-    g: wolverine.points[i][j],
-    b: wolverine.points[i][j],
+    r: bitmap.points[i][j],
+    g: bitmap.points[i][j],
+    b: bitmap.points[i][j],
     a: 255,
   }
 }
 
-function drawPixel(b, i, j, color) {
-  const x = j * b.pixelWidth;
-  const y = i * b.pixelHeight;
-  r.DrawRectangle(x, y, b.pixelWidth, b.pixelHeight, color);
+function drawPixel(pixels, i, j, color) {
+  const x = j * pixels.pixelWidth;
+  const y = i * pixels.pixelHeight;
+  r.DrawRectangle(x, y, pixels.pixelWidth, pixels.pixelHeight, color);
 }
 
-function draw(bitmap) {
+function draw(bitmap, pixels) {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
-  for (let i = 0; i < wolverine.points.length; i++) {
-    for (let j = 0; j < wolverine.points[0].length; j++) {
-      const color = getColor(i, j);
-      drawPixel(bitmap, i, j, color);
+  for (let i = 0; i < bitmap.points.length; i++) {
+    for (let j = 0; j < bitmap.points[i].length; j++) {
+      const color = getColor(i, j, bitmap);
+      drawPixel(pixels, i, j, color);
     }
   }
 
@@ -34,36 +34,41 @@ function teardown() {
   r.CloseWindow();
 }
 
-function loop(bitmap) {
+function loop(bitmap, pixels) {
   while (!r.WindowShouldClose()) {
     // no update!
-    draw(bitmap);
+    draw(bitmap, pixels);
   }
 }
 
 function setup() {
-  const WIDTH = 900;
-  const HEIGHT = 900;
-  const TITLE = "Sentinel";
-  const FPS = 60;
-  const pixelWidth = WIDTH / wolverine.width;
-  const pixelHeight = HEIGHT / wolverine.height;
+  const world = {}
+  world.WIDTH = 900;
+  world.HEIGHT = 900;
+  world.TITLE = "The Sentinel";
+  world.FPS = 60;
+
+  const bitmap = {};
+  bitmap.height = wolverine.height;
+  bitmap.width = wolverine.width;
+  bitmap.points = wolverine.points;
+
+  const pixels = {}
+  pixels.pixelWidth = world.WIDTH / bitmap.width;
+  pixels.pixelHeight = world.HEIGHT / bitmap.height;
 
   r.SetTraceLogLevel(r.LOG_NONE);
-  r.InitWindow(WIDTH, HEIGHT, TITLE);
-  r.SetTargetFPS(FPS);
+  r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
+  r.SetTargetFPS(world.FPS);
 
-  const bitmap = {
-    pixelWidth,
-    pixelHeight,
+  return {
+    bitmap, pixels, world
   };
-
-  return bitmap;
 }
 
 function main() {
-  const bitmap = setup();
-  loop(bitmap);
+  const { bitmap, pixels } = setup();
+  loop(bitmap, pixels);
   teardown();
 }
 
