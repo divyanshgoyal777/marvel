@@ -10,7 +10,7 @@ function getColor(i, j) {
   }
 }
 
-function drawWolverine(b) {
+function drawPixel(b, i, j, color) {
   const x = j * b.pixelWidth;
   const y = i * b.pixelHeight;
   r.DrawRectangle(x, y, b.pixelWidth, b.pixelHeight, color);
@@ -20,11 +20,10 @@ function draw(bitmap) {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
-  drawWolverine(bitmap);
   for (let i = 0; i < wolverine.points.length; i++) {
     for (let j = 0; j < wolverine.points[0].length; j++) {
       const color = getColor(i, j);
-      drawPixel(i, j, color);
+      drawPixel(bitmap, i, j, color);
     }
   }
 
