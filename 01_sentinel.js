@@ -16,16 +16,20 @@ function drawPixel(pixels, i, j, color) {
   r.DrawRectangle(x, y, pixels.pixelWidth, pixels.pixelHeight, color);
 }
 
-function draw(bitmap, pixels) {
-  r.BeginDrawing();
-  r.ClearBackground(r.WHITE);
-
+function drawBitmap(bitmap, pixels) {
   for (let i = 0; i < bitmap.height; i++) {
     for (let j = 0; j < bitmap.width; j++) {
       const color = getColor(bitmap.points[i][j]);
       drawPixel(pixels, i, j, color);
     }
   }
+}
+
+function draw(bitmap, pixels) {
+  r.BeginDrawing();
+  r.ClearBackground(r.WHITE);
+
+  drawBitmap(bitmap, pixels);
 
   r.EndDrawing();
 }
@@ -54,8 +58,8 @@ function setup() {
   bitmap.points = wolverine.points;
 
   const pixels = {}
-  pixels.pixelWidth = world.WIDTH / bitmap.width;
-  pixels.pixelHeight = world.HEIGHT / bitmap.height;
+  pixels.pixelWidth = 30;
+  pixels.pixelHeight = 30;
 
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
