@@ -1,11 +1,11 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function getColor(i, j, bitmap) {
+function getColor(value) {
   return {
-    r: bitmap.points[i][j],
-    g: bitmap.points[i][j],
-    b: bitmap.points[i][j],
+    r: value,
+    g: value,
+    b: value,
     a: 255,
   }
 }
@@ -20,9 +20,9 @@ function draw(bitmap, pixels) {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
-  for (let i = 0; i < bitmap.points.length; i++) {
-    for (let j = 0; j < bitmap.points[i].length; j++) {
-      const color = getColor(i, j, bitmap);
+  for (let i = 0; i < bitmap.height; i++) {
+    for (let j = 0; j < bitmap.width; j++) {
+      const color = getColor(bitmap.points[i][j]);
       drawPixel(pixels, i, j, color);
     }
   }
@@ -62,13 +62,13 @@ function setup() {
   r.SetTargetFPS(world.FPS);
 
   return {
-    bitmap, pixels, world
+    bitmap, pixels
   };
 }
 
 function main() {
-  const { bitmap, pixels } = setup();
-  loop(bitmap, pixels);
+  const world = setup();
+  loop(world.bitmap, world.pixels);
   teardown();
 }
 
