@@ -22,7 +22,7 @@ function draw(bitmap, pixels) {
 
   for (let i = 0; i < bitmap.height; i++) {
     for (let j = 0; j < bitmap.width; j++) {
-      const color = getColor(bitmap.points[bitmap.width - i - 1][j]);
+      const color = getColor(bitmap.points[bitmap.height - i - 1][j]);
       drawPixel(pixels, i, j, color);
     }
   }
@@ -43,7 +43,7 @@ function loop(bitmap, pixels) {
 
 function setup() {
   const world = {}
-  world.WIDTH = 900;
+  world.WIDTH = 400;
   world.HEIGHT = 900;
   world.TITLE = "The Mirror";
   world.FPS = 60;
