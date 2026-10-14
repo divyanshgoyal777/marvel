@@ -1,6 +1,41 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
+function reverseBitmapRows(bitmap) {
+  const newBitmap = [];
+  for (const arr of bitmap) {
+    newBitmap.unshift(arr);
+  }
+  return newBitmap;
+}
+
+function setup() {
+  const world = {}
+  world.WIDTH = 600;
+  world.HEIGHT = 300;
+  world.TITLE = "The Mirror";
+  world.FPS = 60;
+
+  const bitmap = wolverine;
+  bitmap.start = 0;
+
+  const mirroredBitmap = {};
+  mirroredBitmap.height = wolverine.height;
+  mirroredBitmap.width = wolverine.width;
+  mirroredBitmap.points = reverseBitmapRows(wolverine.points);
+  mirroredBitmap.start = world.WIDTH / 2 + 20;
+
+  const pixelSize = 10;
+
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
+  r.SetTargetFPS(world.FPS);
+
+  return {
+    world, bitmap, pixelSize, mirroredBitmap
+  };
+}
+
 function getColor(value) {
   return {
     r: value,
@@ -10,30 +45,27 @@ function getColor(value) {
   }
 }
 
-function drawPixel(windowWidth, pixels, i, j, color, isMirror) {
-  const x = isMirror ? j + 20 + windowWidth / 2 : j;
-  const y = i * pixels.pixelHeight;
-
-  r.DrawRectangle(x, y, pixels.pixelWidth, pixels.pixelHeight, color);
+function drawPixel(size, i, j, color, start) {
+  const x = j + start;
+  const y = i * size;
+  r.DrawRectangle(x, y, size, size, color);
 }
 
-function drawBitmap(windowWidth, bitmap, pixels, isMirror) {
+function drawBitmap(bitmap, size) {
   for (let i = 0; i < bitmap.height; i++) {
     for (let j = 0; j < bitmap.width; j++) {
-      const row = isMirror ? bitmap.width - i - 1 : i;
-      const color = getColor(bitmap.points[row][j]);
-
-      drawPixel(windowWidth, pixels, i, j * pixels.pixelWidth / 2, color, isMirror);
+      const color = getColor(bitmap.points[i][j]);
+      drawPixel(size, i, j * size, color, bitmap.start);
     }
   }
 }
 
-function draw(world, bitmap, pixels) {
+function draw(bitmap, pixelSize, mirroredBitmap) {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
-  drawBitmap(world.WIDTH, bitmap, pixels, false);
-  drawBitmap(world.WIDTH, bitmap, pixels, true);
+  drawBitmap(bitmap, pixelSize);
+  drawBitmap(mirroredBitmap, pixelSize);
 
   r.EndDrawing();
 }
@@ -42,41 +74,16 @@ function teardown() {
   r.CloseWindow();
 }
 
-function loop(world, bitmap, pixels) {
+function loop(bitmap, pixelSize, mirroredBitmap) {
   while (!r.WindowShouldClose()) {
     // no update!
-    draw(world, bitmap, pixels);
+    draw(bitmap, pixelSize, mirroredBitmap);
   }
-}
-
-function setup() {
-  const world = {}
-  world.WIDTH = 920;
-  world.HEIGHT = 450;
-  world.TITLE = "The Mirror";
-  world.FPS = 60;
-
-  const bitmap = {};
-  bitmap.height = wolverine.height;
-  bitmap.width = wolverine.width;
-  bitmap.points = wolverine.points;
-
-  const pixels = {}
-  pixels.pixelWidth = 30;
-  pixels.pixelHeight = 15;
-
-  r.SetTraceLogLevel(r.LOG_NONE);
-  r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
-  r.SetTargetFPS(world.FPS);
-
-  return {
-    world, bitmap, pixels
-  };
 }
 
 function main() {
   const world = setup();
-  loop(world.world, world.bitmap, world.pixels);
+  loop(world.bitmap, world.pixelSize, world.mirroredBitmap);
   teardown();
 }
 
