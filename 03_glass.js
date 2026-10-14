@@ -1,10 +1,14 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function revereseBitmapCols(bitmap) {
-  const newBitmap = [];
-  for (const arr of bitmap) {
-    newBitmap.push(reverseCol(arr));
+function reverseBitmapCols(bitmap) {
+  const newBitmap = {
+    height: bitmap.height,
+    width: bitmap.width,
+    points: [],
+  };
+  for (const row of bitmap.points) {
+    newBitmap.points.push(reverseCol(row));
   }
   return newBitmap;
 }
@@ -18,20 +22,15 @@ function reverseCol(col) {
 }
 
 function setup() {
-  const world = {}
+  const world = {};
   world.WIDTH = 600;
   world.HEIGHT = 300;
-  world.TITLE = "The Mirror";
+  world.TITLE = "The Glass";
   world.FPS = 60;
 
-  const bitmap = wolverine;
-
-  const reversedBitmap = {};
-  reversedBitmap.height = wolverine.height;
-  reversedBitmap.width = wolverine.width;
-  reversedBitmap.points = revereseBitmapCols(wolverine.points);
-
   const pixelSize = 10;
+  const bitmap = wolverine;
+  const reversedBitmap = reverseBitmapCols(wolverine);
 
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);

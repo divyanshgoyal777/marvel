@@ -5,21 +5,20 @@ function setup() {
     const world = {}
     world.WIDTH = 1000;
     world.HEIGHT = 550;
-    world.TITLE = "The Sentinel";
+    world.TITLE = "The Updated Sentinel";
     world.FPS = 60;
 
     const pixelSize = 16;
-    const gap = 20;
     const w = wolverine.width * pixelSize;
     const h = wolverine.height * pixelSize;
 
     const bitmapConfig = [
-        { size: pixelSize, x: 20, y: 20 },
-        { size: pixelSize / 2, x: 20 + w + gap, y: 20 },
-        { size: pixelSize / 4, x: 20 + w * 1.5 + gap * 2, y: 20 },
-        { size: pixelSize / 8, x: 20 + w * 1.75 + gap * 3, y: 20 },
-        { size: pixelSize / 4, x: 20 + w + gap, y: 20 + h * 0.5 + gap },
-        { size: pixelSize / 8, x: 20 + w + gap, y: 20 + h * 0.75 + gap * 2 },
+        { size: pixelSize, x: 10, y: 10 },
+        { size: pixelSize / 2, x: 20 + w, y: 10 },
+        { size: pixelSize / 4, x: 30 + w * 1.5, y: 10 },
+        { size: pixelSize / 8, x: 40 + w * 1.75, y: 10 },
+        { size: pixelSize / 4, x: 20 + w, y: 20 + h * 0.5 },
+        { size: pixelSize / 8, x: 20 + w, y: 30 + h * 0.75 },
     ]
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -64,8 +63,8 @@ function drawBitmap(bitmap, size, x, y) {
 }
 
 function drawPattern(bitmap, bitmapConfig) {
-    for (const b of bitmapConfig) {
-        drawBitmap(bitmap, b.size, b.x, b.y);
+    for (const config of bitmapConfig) {
+        drawBitmap(bitmap, config.size, config.x, config.y);
     }
 }
 

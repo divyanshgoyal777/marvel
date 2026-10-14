@@ -1,10 +1,14 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function revereseBitmapCols(bitmap) {
-    const newBitmap = [];
-    for (const arr of bitmap) {
-        newBitmap.push(reverseCol(arr));
+function reverseBitmapCols(bitmap) {
+    const newBitmap = {
+        height: bitmap.height,
+        width: bitmap.width,
+        points: [],
+    };
+    for (const row of bitmap.points) {
+        newBitmap.points.push(reverseCol(row));
     }
     return newBitmap;
 }
@@ -18,27 +22,35 @@ function reverseCol(col) {
 }
 
 function setup() {
-    const world = {}
+    const world = {};
     world.WIDTH = 1000;
     world.HEIGHT = 400;
-    world.TITLE = "The Glass";
+    world.TITLE = "The Updated Glass";
     world.FPS = 60;
 
-    const bitmap = wolverine
+    const pixelSize = 12;
+    const gap = 20;
 
-    const mirroredBitmap = {};
-    mirroredBitmap.height = wolverine.height;
-    mirroredBitmap.width = wolverine.width;
-    mirroredBitmap.points = revereseBitmapCols(wolverine.points);
+    const bitmap = wolverine;
+    const mirroredBitmap = reverseBitmapCols(bitmap);
+
+    const w = bitmap.width * pixelSize;
+    const h = bitmap.height * pixelSize;
+
+    const bitmapConfig = [
+        { bitmap, size: pixelSize, x: 20, y: 20, },
+        { bitmap: mirroredBitmap, size: pixelSize, x: 20 + w + gap, y: 20, },
+        { bitmap: mirroredBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: 20, },
+        { bitmap: mirroredBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: h * 0.5 + gap, }
+    ];
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
     r.SetTargetFPS(world.FPS);
 
     return {
-        bitmap,
-        pixelSize: 12,
-        mirroredBitmap,
+        world,
+        bitmapConfig,
     };
 }
 
@@ -48,41 +60,40 @@ function getColor(value) {
         g: value,
         b: value,
         a: 255,
-    }
+    };
 }
 
-function calcCoordinate(i, j, pixelSize, offSetX = 0, offSetY = 0) {
-    const x = j * pixelSize + offSetX;
-    const y = i * pixelSize + offSetY;
+function calcCoordinate(i, j, size, offSetX, offSetY) {
+    const x = j * size + offSetX;
+    const y = i * size + offSetY;
     return { x, y };
 }
 
-function drawPixel(pixelSize, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(i, j, pixelSize, offSetX, offSetY);
-    r.DrawRectangle(coordinate.x, coordinate.y, pixelSize, pixelSize, color);
+function drawPixel(size, i, j, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(i, j, size, offSetX, offSetY);
+    r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
-function drawBitmap(bitmap, pixelSize, x, y) {
+function drawBitmap(bitmap, size, x, y) {
     for (let i = 0; i < bitmap.height; i++) {
         for (let j = 0; j < bitmap.width; j++) {
             const color = getColor(bitmap.points[i][j]);
-            drawPixel(pixelSize, i, j, color, x, y);
+            drawPixel(size, i, j, color, x, y);
         }
     }
 }
 
-function draw(bitmap, pixelSize, mirroredBitmap) {
+function drawPattern(bitmapConfig) {
+    for (const config of bitmapConfig) {
+        drawBitmap(config.bitmap, config.size, config.x, config.y);
+    }
+}
+
+function draw(bitmapConfig) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
-    const gap = 20;
-    const w = bitmap.width * pixelSize;
-    const h = bitmap.height * pixelSize;
-
-    drawBitmap(bitmap, pixelSize, 20, 20);
-    drawBitmap(mirroredBitmap, pixelSize, 20 + w + gap, 20);
-    drawBitmap(mirroredBitmap, pixelSize / 2, 20 + w * 2 + gap * 2, 20);
-    drawBitmap(mirroredBitmap, pixelSize / 2, 20 + w * 2 + gap * 2, h * 0.5 + gap);
+    drawPattern(bitmapConfig);
 
     r.EndDrawing();
 }
@@ -91,16 +102,15 @@ function teardown() {
     r.CloseWindow();
 }
 
-function loop(bitmap, pixelSize, mirroredBitmap) {
+function loop(bitmapConfig) {
     while (!r.WindowShouldClose()) {
-        // no update!
-        draw(bitmap, pixelSize, mirroredBitmap);
+        draw(bitmapConfig);
     }
 }
 
 function main() {
-    const world = setup();
-    loop(world.bitmap, world.pixelSize, world.mirroredBitmap);
+    const { bitmapConfig } = setup();
+    loop(bitmapConfig);
     teardown();
 }
 

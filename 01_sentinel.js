@@ -2,7 +2,7 @@ const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
 function setup() {
-  const world = {}
+  const world = {};
   world.WIDTH = 900;
   world.HEIGHT = 900;
   world.TITLE = "The Sentinel";
@@ -30,10 +30,13 @@ function getColor(value) {
   }
 }
 
+function scaleXY(i, j, size) {
+  return { x: j * size, y: i * size };
+}
+
 function drawPixel(size, i, j, color) {
-  const x = j * size;
-  const y = i * size;
-  r.DrawRectangle(x, y, size, size, color);
+  const scale = scaleXY(i, j, size);
+  r.DrawRectangle(scale.x, scale.y, size, size, color);
 }
 
 function drawBitmap(bitmap, size) {

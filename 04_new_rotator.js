@@ -2,45 +2,64 @@ const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
 function rotateRight90(bitmap) {
-    const rotatedBitmap = { width: bitmap.width, height: bitmap.height };
-    rotatedBitmap.points = [];
+    const rotatedBitmap = {
+        width: bitmap.height,
+        height: bitmap.width,
+        points: [],
+    };
 
     for (let i = 0; i < bitmap.width; i++) {
         const row = [];
-
         for (let j = bitmap.height - 1; j >= 0; j--) {
             row.push(bitmap.points[j][i]);
         }
         rotatedBitmap.points.push(row);
     }
-
     return rotatedBitmap;
 }
 
 function rotateNTimes(bitmap, n) {
-    let afterRotate = bitmap;
+    let rotatedBitmap = bitmap;
     for (let i = 0; i < n; i++) {
-        afterRotate = rotateRight90(afterRotate);
+        rotatedBitmap = rotateRight90(rotatedBitmap);
     }
-    return afterRotate;
+    return rotatedBitmap;
 }
 
 function setup() {
-    const world = {}
+    const world = {};
     world.WIDTH = 1000;
     world.HEIGHT = 400;
-    world.TITLE = "The Rotator";
+    world.TITLE = "The Updated Rotator";
     world.FPS = 60;
 
     const bitmap = wolverine;
+    const pixelSize = 12;
+    const gap = 20;
+
+    const w = bitmap.width * pixelSize;
+    const h = bitmap.height * pixelSize;
+
+    const bitmapConfig = [
+        { bitmap: rotateNTimes(bitmap, 0), size: pixelSize, x: 20, y: 20 },
+        { bitmap: rotateNTimes(bitmap, 1), size: pixelSize, x: w + gap, y: 20 },
+        { bitmap: rotateNTimes(bitmap, 2), size: pixelSize / 2, x: w * 2 + gap * 2, y: 20 },
+        { bitmap: rotateNTimes(bitmap, 3), size: pixelSize / 2, x: w * 2 + gap * 2, y: h * 0.5 + gap }
+    ];
+
+    // const bitmapConfig = [
+    //     { bitmap: bitmap, size: pixelSize, x: 20, y: 20 },
+    //     { bitmap: rotateRight90(bitmap), size: pixelSize, x: w + gap, y: 20 },
+    //     { bitmap: rotateRight90(rotateRight90(bitmap)), size: pixelSize / 2, x: w * 2 + gap * 2, y: 20 },
+    //     { bitmap: rotateRight90(rotateRight90(rotateRight90(bitmap))), size: pixelSize / 2, x: w * 2 + gap * 2, y: h * 0.5 + gap }
+    // ];
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
     r.SetTargetFPS(world.FPS);
 
     return {
-        pixelSize: 12,
-        bitmap,
+        bitmapConfig,
     };
 }
 
@@ -50,15 +69,15 @@ function getColor(value) {
         g: value,
         b: value,
         a: 255,
-    }
+    };
 }
 
 function scaleXY(i, j, size) {
-    return { x: j * size, y: i * size };
+    return { x: j * size, y: i * size, };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
-    return { x: points.x + offSetX, y: points.y + offSetY };
+    return { x: points.x + offSetX, y: points.y + offSetY, };
 }
 
 function drawPixel(size, i, j, color, offSetX, offSetY) {
@@ -75,18 +94,17 @@ function drawBitmap(bitmap, size, x, y) {
     }
 }
 
-function draw(bitmap, pixelSize) {
+function drawPattern(bitmapConfig) {
+    for (const config of bitmapConfig) {
+        drawBitmap(config.bitmap, config.size, config.x, config.y);
+    }
+}
+
+function draw(bitmapConfig) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
-    const gap = 20;
-    const w = bitmap.width * pixelSize;
-    const h = bitmap.height * pixelSize;
-
-    drawBitmap(bitmap, pixelSize, 20, 20);
-    drawBitmap(rotateNTimes(bitmap, 1), pixelSize, w + gap, 20);
-    drawBitmap(rotateNTimes(bitmap, 2), pixelSize / 2, w * 2 + gap * 2, 20);
-    drawBitmap(rotateNTimes(bitmap, 3), pixelSize / 2, w * 2 + gap * 2, h * 0.5 + gap);
+    drawPattern(bitmapConfig);
 
     r.EndDrawing();
 }
@@ -95,16 +113,15 @@ function teardown() {
     r.CloseWindow();
 }
 
-function loop(bitmap, pixelSize) {
+function loop(bitmapConfig) {
     while (!r.WindowShouldClose()) {
-        // no update!
-        draw(bitmap, pixelSize);
+        draw(bitmapConfig);
     }
 }
 
 function main() {
     const world = setup();
-    loop(world.bitmap, world.pixelSize);
+    loop(world.bitmapConfig);
     teardown();
 }
 
