@@ -32,19 +32,18 @@ function setup() {
   const h = wolverine.height * pixelSize;
   const gap = 10;
 
-
   const bitmapConfig = [
     { bitmap: cropBitmap(wolverine, 0, 0, wolverine.width, wolverine.height), size: pixelSize, x: 10, y: 10 },
     { bitmap: cropBitmap(wolverine, 0, 0, 15, 15), size: pixelSize, x: 20 + w + gap, y: 10 },
     { bitmap: cropBitmap(wolverine, 0, 0, 15, 15), size: pixelSize, x: 20 + w * 1.60 + gap, y: 10 },
-    { bitmap: cropBitmap(wolverine, 4, 4, 15, 15), size: Math.ceil(pixelSize / 2.5), x: 20 + w * 0.945 + gap, y: 10 + w * 0.5 + gap },
-    { bitmap: cropBitmap(wolverine, 5, 7, 25, 25), size: Math.ceil(pixelSize / 3), x: 20 + w * 1.32 + gap, y: 10 + w * 0.55 + gap },
-    { bitmap: cropBitmap(wolverine, 4, 4, 15, 15), size: Math.ceil(pixelSize / 2.5), x: 20 + w * 1.59 + gap, y: 10 + w * 0.52 + gap },
-    { bitmap: cropBitmap(wolverine, 0, 0, 15, 15), size: Math.ceil(pixelSize / 2), x: 20 + w * 1.95 + gap, y: 10 + w * 0.6 + gap },
+    { bitmap: cropBitmap(wolverine, 4, 4, 15, 15), size: Math.ceil(pixelSize / 2.5), x: 20 + w * 0.945 + gap, y: 10 + h * 0.5 + gap },
+    { bitmap: cropBitmap(wolverine, 5, 7, 25, 25), size: Math.ceil(pixelSize / 3), x: 20 + w * 1.32 + gap, y: 10 + h * 0.53 + gap },
+    { bitmap: cropBitmap(wolverine, 4, 4, 15, 15), size: Math.ceil(pixelSize / 2.5), x: 20 + w * 1.59 + gap, y: 10 + h * 0.52 + gap },
+    { bitmap: cropBitmap(wolverine, 0, 0, 15, 15), size: Math.ceil(pixelSize / 2), x: 20 + w * 1.95 + gap, y: 10 + h * 0.59 + gap },
     { bitmap: cropBitmap(wolverine, 5, 7, 25, 25), size: Math.ceil(pixelSize / 3), x: 20 + w * 2.1 + gap, y: -15 },
-    { bitmap: cropBitmap(wolverine, 5, 7, 25, 25), size: Math.ceil(pixelSize / 3), x: 20 + w * 2.1 + gap, y: 10 + w * 0.2 + gap },
+    { bitmap: cropBitmap(wolverine, 5, 7, 25, 25), size: Math.ceil(pixelSize / 3), x: 20 + w * 2.1 + gap, y: 10 + h * 0.2 + gap },
   ];
-  // console.log(bitmapConfig[4])
+
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
   r.SetTargetFPS(world.FPS);
