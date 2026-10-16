@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function reverseBitmapCols(bitmap) {
+function highPassFilter(bitmap) {
   const newBitmap = {
     height: bitmap.height,
     width: bitmap.width,
@@ -11,7 +11,7 @@ function reverseBitmapCols(bitmap) {
   for (let i = 0; i < bitmap.width; i++) {
     const row = [];
     for (let j = 0; j < bitmap.height; j++) {
-      const value = (bitmap.points[i][j] > 100) ? bitmap.points[i][j] : 0;
+      const value = (bitmap.points[i][j] < 100) ? 0 : bitmap.points[i][j];
       row.push(value);
     }
     newBitmap.points.push(row);
@@ -31,16 +31,16 @@ function setup() {
   const gap = 20;
 
   const bitmap = wolverine
-  const mirroredBitmap = reverseBitmapCols(bitmap);
+  const darkerBitmap = highPassFilter(bitmap);
 
   const w = wolverine.width * pixelSize;
   const h = wolverine.height * pixelSize;
 
   const bitmapConfig = [
     { bitmap: wolverine, size: pixelSize, x: 20, y: 20, },
-    { bitmap: mirroredBitmap, size: pixelSize, x: 20 + w + gap, y: 20, },
-    { bitmap: mirroredBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: 20, },
-    { bitmap: mirroredBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: h * 0.5 + gap, }
+    { bitmap: darkerBitmap, size: pixelSize, x: 20 + w + gap, y: 20, },
+    { bitmap: darkerBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: 20, },
+    { bitmap: darkerBitmap, size: pixelSize / 2, x: 20 + w * 2 + gap * 2, y: h * 0.5 + gap, }
   ];
 
   r.SetTraceLogLevel(r.LOG_NONE);
