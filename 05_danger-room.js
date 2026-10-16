@@ -1,22 +1,24 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function cropBitmap(bitmap, startI, startJ, endI, endJ) {
+function cropBitmap(bitmap, startX, startY, endX, endY) {
   const newBitmap = {
-    startI: startI,
-    endI: endI,
-    startJ: startJ,
-    endJ: endJ,
+    startX: startX,
+    startY: startY,
+
+    endX: endX,
+    endY: endY,
     points: [],
   };
 
-  for (let i = startI; i < endI; i++) {
+  for (let i = startX; i < endX; i++) {
     const row = [];
-    for (let j = startJ; j < endJ; j++) {
+    for (let j = startY; j < endY; j++) {
       row.push(bitmap.points[i][j]);
     }
     newBitmap.points.push(row);
   }
+
   return newBitmap;
 }
 
@@ -76,9 +78,9 @@ function drawPixel(size, i, j, color, offSetX, offSetY) {
 }
 
 function drawBitmap(bitmap, size, x, y) {
-  for (let i = bitmap.startI; i < bitmap.endI; i++) {
-    for (let j = bitmap.startJ; j < bitmap.endJ; j++) {
-      const color = getColor(bitmap.points[i - bitmap.startI][j - bitmap.startJ]);
+  for (let i = bitmap.startX; i < bitmap.endX; i++) {
+    for (let j = bitmap.startY; j < bitmap.endY; j++) {
+      const color = getColor(bitmap.points[i - bitmap.startX][j - bitmap.startY]);
       drawPixel(size, i, j, color, x, y);
     }
   }
