@@ -2,21 +2,19 @@ const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
 function isPeak(row, col, points) {
-  let sum = 0;
-  let count = 0;
-
   for (let direction = 0; direction < 4; direction++) {
-    let nr = row, nc = col, peak = false;
+    let nr = row;
+    let nc = col;
     if (direction === 0) nr--;
     if (direction === 1) nr++;
     if (direction === 2) nc--;
     if (direction === 3) nc++;
-    if (nc >= 0 && nc < points.length && nr >= 0 && nr < points[nc].length) {
-      if (points[nr][nc] > points[row][col]) peak = true;
+    if (nr >= 0 && nr < points.length && nc >= 0 && nc < points[nr].length) {
+      if (points[nr][nc] >= points[row][col]) return false;
     }
   }
 
-  return peak;
+  return true;
 }
 
 function checkPeaks(bitmap) {
