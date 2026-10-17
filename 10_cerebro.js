@@ -27,7 +27,7 @@ function checkPeaks(bitmap) {
   for (let i = 0; i < bitmap.width; i++) {
     const row = [];
     for (let j = 0; j < bitmap.height; j++) {
-      const value = isPeak(i, j, bitmap.points) ? 0 : bitmap.points[i][j];
+      const value = isPeak(i, j, bitmap.points) ? -1 : bitmap.points[i][j];
       row.push(value);
     }
     newBitmap.points.push(row);
@@ -66,12 +66,7 @@ function setup() {
 }
 
 function getColor(value) {
-  return {
-    r: value === 0 ? 255 : value,
-    g: value,
-    b: value,
-    a: 255,
-  };
+  return value === -1 ? r.RED : { r: value, g: value, b: value, a: 255 }
 }
 
 function calcCoordinate(i, j, size, offSetX, offSetY) {
