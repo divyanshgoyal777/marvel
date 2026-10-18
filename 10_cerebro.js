@@ -2,15 +2,20 @@ const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
 function isPeak(row, col, points) {
-  for (let direction = 0; direction < 4; direction++) {
-    let nr = row;
-    let nc = col;
-    if (direction === 0) nr--;
-    if (direction === 1) nr++;
-    if (direction === 2) nc--;
-    if (direction === 3) nc++;
-    if (nr >= 0 && nr < points.length && nc >= 0 && nc < points[nr].length) {
-      if (points[nr][nc] >= points[row][col]) return false;
+  const minRow = Math.max(0, row - 1);
+  const maxRow = Math.min(points.length - 1, row + 1);
+  const minCol = Math.max(0, col - 1);
+  const maxCol = Math.min(points[row].length - 1, col + 1);
+
+  for (let i = minRow; i <= maxRow; i++) {
+    for (let j = minCol; j <= maxCol; j++) {
+      if (
+        (i !== row || j !== col) &&
+        (i === row || j === col) &&
+        points[i][j] >= points[row][col]
+      ) {
+        return false;
+      }
     }
   }
 
@@ -51,8 +56,6 @@ function setup() {
   const bitmapConfig = [
     { bitmap: wolverine, size: pixelSize / 2, x: 20, y: 20, },
     { bitmap: checkPeaks(wolverine), size: pixelSize / 2, x: 30 + w * 0.5, y: 20, },
-    // { bitmap: secondBlurBitmap, size: pixelSize / 2, x: 20, y: 30 + h * 0.5, },
-    // { bitmap: thirdBlurBitmap, size: pixelSize / 2, x: 30 + w * 0.5, y: 30 + h * 0.5, }
   ];
 
   r.SetTraceLogLevel(r.LOG_NONE);

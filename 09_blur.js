@@ -5,12 +5,15 @@ function findAvg(row, col, points) {
   let sum = 0;
   let count = 0;
 
-  for (let i = -1; i <= 1; i++) {
-    for (let j = -1; j <= 1; j++) {
-      if (row + i >= 0 && row + i < points.length && col + j >= 0 && col + j < points[row + i].length) {
-        sum += points[row + i][col + j];
-        count++;
-      }
+  const minRow = Math.max(0, row - 1);
+  const maxRow = Math.min(points.length - 1, row + 1);
+  const minCol = Math.max(0, col - 1);
+  const maxCol = Math.min(points[row].length - 1, col + 1);
+
+  for (let i = minRow; i <= maxRow; i++) {
+    for (let j = minCol; j <= maxCol; j++) {
+      sum += points[i][j];
+      count++;
     }
   }
 
@@ -24,11 +27,10 @@ function addBlur(bitmap) {
     points: [],
   };
 
-  for (let i = 0; i < bitmap.width; i++) {
+  for (let i = 0; i < bitmap.height; i++) {
     const row = [];
-    for (let j = 0; j < bitmap.height; j++) {
-      const avgValue = findAvg(i, j, bitmap.points);
-      row.push(avgValue);
+    for (let j = 0; j < bitmap.width; j++) {
+      row.push(findAvg(i, j, bitmap.points))
     }
     newBitmap.points.push(row);
   }
@@ -37,11 +39,12 @@ function addBlur(bitmap) {
 }
 
 function setup() {
-  const world = {};
-  world.WIDTH = 400;
-  world.HEIGHT = 400;
-  world.TITLE = "The Blur";
-  world.FPS = 60;
+  const world = {
+    WIDTH: 400,
+    HEIGHT: 400,
+    TITLE: "The Blur",
+    FPS: 60,
+  };
 
   const pixelSize = 12;
 
@@ -53,10 +56,10 @@ function setup() {
   const thirdBlurBitmap = addBlur(secondBlurBitmap);
 
   const bitmapConfig = [
-    { bitmap: wolverine, size: pixelSize / 2, x: 20, y: 20, },
-    { bitmap: firstBlurBitmap, size: pixelSize / 2, x: 30 + w * 0.5, y: 20, },
-    { bitmap: secondBlurBitmap, size: pixelSize / 2, x: 20, y: 30 + h * 0.5, },
-    { bitmap: thirdBlurBitmap, size: pixelSize / 2, x: 30 + w * 0.5, y: 30 + h * 0.5, }
+    { bitmap: wolverine, size: pixelSize / 2, x: 10, y: 10, },
+    { bitmap: firstBlurBitmap, size: pixelSize / 2, x: 20 + w * 0.5, y: 10, },
+    { bitmap: secondBlurBitmap, size: pixelSize / 2, x: 10, y: 20 + h * 0.5, },
+    { bitmap: thirdBlurBitmap, size: pixelSize / 2, x: 20 + w * 0.5, y: 20 + h * 0.5, }
   ];
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -78,14 +81,14 @@ function getColor(value) {
   };
 }
 
-function calcCoordinate(i, j, size, offSetX, offSetY) {
-  const x = j * size + offSetX;
-  const y = i * size + offSetY;
+function calcCoordinate(row, col, size, offSetX, offSetY) {
+  const x = col * size + offSetX;
+  const y = row * size + offSetY;
   return { x, y };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-  const coordinate = calcCoordinate(i, j, size, offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+  const coordinate = calcCoordinate(row, col, size, offSetX, offSetY);
   r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
