@@ -1,38 +1,43 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function reverseBitmapCols(bitmap) {
+function flipBitmapHorizontally(bitmap) {
     const newBitmap = {
         height: bitmap.height,
         width: bitmap.width,
         points: [],
     };
+
     for (const row of bitmap.points) {
-        newBitmap.points.push(reverseCol(row));
+        newBitmap.points.push(reverseRow(row));
     }
+
     return newBitmap;
 }
 
-function reverseCol(col) {
-    const newCol = [];
-    for (const element of col) {
-        newCol.unshift(element);
+function reverseRow(row) {
+    const newRow = [];
+
+    for (let i = row.length - 1; i >= 0; i--) {
+        newRow.push(row[i]);
     }
-    return newCol;
+
+    return newRow;
 }
 
 function setup() {
-    const world = {};
-    world.WIDTH = 1000;
-    world.HEIGHT = 400;
-    world.TITLE = "The Updated Glass";
-    world.FPS = 60;
+    const world = {
+        WIDTH: 1000,
+        HEIGHT: 400,
+        TITLE: "The Updated Glass",
+        FPS: 60,
+    };
 
     const pixelSize = 12;
     const gap = 20;
 
     const bitmap = wolverine;
-    const mirroredBitmap = reverseBitmapCols(bitmap);
+    const mirroredBitmap = flipBitmapHorizontally(bitmap);
 
     const w = bitmap.width * pixelSize;
     const h = bitmap.height * pixelSize;
@@ -63,14 +68,14 @@ function getColor(value) {
     };
 }
 
-function calcCoordinate(i, j, size, offSetX, offSetY) {
-    const x = j * size + offSetX;
-    const y = i * size + offSetY;
+function calcCoordinate(row, col, size, offSetX, offSetY) {
+    const x = col * size + offSetX;
+    const y = row * size + offSetY;
     return { x, y };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(i, j, size, offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(row, col, size, offSetX, offSetY);
     r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
