@@ -1,12 +1,14 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function reverseBitmapRows(bitmap) {
+function flipBitmapVertically(bitmap) {
   const mirroredBitmap = {
     height: bitmap.height,
     width: bitmap.width,
     points: [],
-    start: bitmap.start,
+    start: {
+      x: 0, y: 0,
+    },
   };
 
   for (let i = bitmap.height - 1; i >= 0; i--) {
@@ -27,20 +29,26 @@ function setup() {
     FPS: 60,
   };
 
-  const bitmap = wolverine;
-  bitmap.start = 0;
-
-  const mirroredBitmap = reverseBitmapRows(bitmap);
-  mirroredBitmap.start = world.WIDTH / 2 + 20;
-
   const pixelSize = 10;
+
+  const bitmap = {
+    height: wolverine.height,
+    width: wolverine.width,
+    points: wolverine.points,
+    start: {
+      x: 0,
+      y: 0,
+    },
+  };
+
+  const mirroredBitmap = flipBitmapVertically(bitmap);
+  mirroredBitmap.start.x = world.WIDTH / 2 + 20;
 
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(world.WIDTH, world.HEIGHT, world.TITLE);
   r.SetTargetFPS(world.FPS);
 
   return {
-    world,
     bitmap,
     pixelSize,
     mirroredBitmap,
@@ -56,13 +64,13 @@ function getColor(value) {
   };
 }
 
-function scaleXY(i, j, size) {
-  return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+  return { x: col * size, y: row * size };
 }
 
-function drawPixel(size, i, j, color, start) {
-  const scale = scaleXY(i, j, size);
-  r.DrawRectangle(scale.x + start, scale.y, size, size, color);
+function drawPixel(size, row, col, color, start) {
+  const scale = scaleXY(row, col, size);
+  r.DrawRectangle(scale.x + start.x, scale.y + start.y, size, size, color);
 }
 
 function drawBitmap(bitmap, size) {
