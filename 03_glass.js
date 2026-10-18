@@ -7,26 +7,31 @@ function reverseBitmapCols(bitmap) {
     width: bitmap.width,
     points: [],
   };
+
   for (const row of bitmap.points) {
     newBitmap.points.push(reverseCol(row));
   }
+
   return newBitmap;
 }
 
 function reverseCol(col) {
   const newCol = [];
+
   for (const element of col) {
     newCol.unshift(element);
   }
+
   return newCol;
 }
 
 function setup() {
-  const world = {};
-  world.WIDTH = 600;
-  world.HEIGHT = 300;
-  world.TITLE = "The Glass";
-  world.FPS = 60;
+  const world = {
+    WIDTH: 600,
+    HEIGHT: 300,
+    TITLE: "The Glass",
+    FPS: 60,
+  };
 
   const pixelSize = 10;
   const bitmap = wolverine;
@@ -50,9 +55,9 @@ function getColor(value) {
   }
 }
 
-function drawPixel(windowWidth, size, i, j, color, isGlass) {
-  const x = isGlass ? j + 20 + windowWidth / 2 : j;
-  const y = i * size;
+function drawPixel(windowWidth, size, row, col, color, isGlass) {
+  const x = isGlass ? col + 20 + windowWidth / 2 : col;
+  const y = row * size;
   r.DrawRectangle(x, y, size, size, color);
 }
 
