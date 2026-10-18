@@ -15,23 +15,27 @@ function rotateRight90(bitmap) {
         }
         rotatedBitmap.points.push(row);
     }
+
     return rotatedBitmap;
 }
 
 function rotateNTimes(bitmap, n) {
     let rotatedBitmap = bitmap;
+
     for (let i = 0; i < n; i++) {
         rotatedBitmap = rotateRight90(rotatedBitmap);
     }
+
     return rotatedBitmap;
 }
 
 function setup() {
-    const world = {};
-    world.WIDTH = 1000;
-    world.HEIGHT = 400;
-    world.TITLE = "The Updated Rotator";
-    world.FPS = 60;
+    const world = {
+        WIDTH: 1000,
+        HEIGHT: 400,
+        TITLE: "The Updated Rotator",
+        FPS: 60,
+    };
 
     const bitmap = wolverine;
     const pixelSize = 12;
@@ -72,16 +76,16 @@ function getColor(value) {
     };
 }
 
-function scaleXY(i, j, size) {
-    return { x: j * size, y: i * size, };
+function scaleXY(row, col, size) {
+    return { x: col * size, y: row * size, };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
     return { x: points.x + offSetX, y: points.y + offSetY, };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(scaleXY(i, j, size), offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(scaleXY(row, col, size), offSetX, offSetY);
     r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
