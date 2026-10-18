@@ -3,11 +3,10 @@ const { wolverine } = require("./wolverine.js");
 
 function cropBitmap(bitmap, startX, startY, endX, endY) {
   const newBitmap = {
-    startX: startX,
-    startY: startY,
-
-    endX: endX,
-    endY: endY,
+    startX,
+    startY,
+    endX,
+    endY,
     points: [],
   };
 
@@ -23,11 +22,12 @@ function cropBitmap(bitmap, startX, startY, endX, endY) {
 }
 
 function setup() {
-  const world = {};
-  world.WIDTH = 1200;
-  world.HEIGHT = 600;
-  world.TITLE = "The Danger Room";
-  world.FPS = 60;
+  const world = {
+    HEIGHT: 600,
+    WIDTH: 1200,
+    TITLE: "The Danger Room",
+    FPS: 60,
+  }
 
   const pixelSize = 16;
   const w = wolverine.width * pixelSize;
@@ -64,16 +64,16 @@ function getColor(value) {
   };
 }
 
-function scaleXY(i, j, size) {
-  return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+  return { x: col * size, y: row * size };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
   return { x: points.x + offSetX, y: points.y + offSetY };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-  const coordinate = calcCoordinate(scaleXY(i, j, size), offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+  const coordinate = calcCoordinate(scaleXY(row, col, size), offSetX, offSetY);
   r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
