@@ -1,18 +1,19 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function lowPassFilter(bitmap) {
+function lowPassFilter(bitmap, threshold) {
   const newBitmap = {
     height: bitmap.height,
     width: bitmap.width,
     points: [],
   };
 
-  for (let i = 0; i < bitmap.width; i++) {
+  for (let i = 0; i < bitmap.height; i++) {
     const row = [];
-    for (let j = 0; j < bitmap.height; j++) {
-      const value = (bitmap.points[i][j] > 150) ? 0 : bitmap.points[i][j];
-      row.push(value);
+    for (let j = 0; j < bitmap.width; j++) {
+      const value = bitmap.points[i][j];
+      const filteredValue = value > threshold ? 0 : value;
+      row.push(filteredValue);
     }
     newBitmap.points.push(row);
   }
@@ -21,17 +22,19 @@ function lowPassFilter(bitmap) {
 }
 
 function setup() {
-  const world = {};
-  world.WIDTH = 1000;
-  world.HEIGHT = 400;
-  world.TITLE = "The Highlights";
-  world.FPS = 60;
+  const world = {
+    WIDTH: 1000,
+    HEIGHT: 400,
+    TITLE: "The Highlights",
+    FPS: 60,
+  };
 
   const pixelSize = 12;
   const gap = 20;
 
-  const bitmap = wolverine
-  const lighterBitmap = lowPassFilter(bitmap);
+  const threshold = 150;
+  const bitmap = wolverine;
+  const lighterBitmap = lowPassFilter(bitmap, threshold);
 
   const w = wolverine.width * pixelSize;
   const h = wolverine.height * pixelSize;
@@ -62,14 +65,14 @@ function getColor(value) {
   };
 }
 
-function calcCoordinate(i, j, size, offSetX, offSetY) {
-  const x = j * size + offSetX;
-  const y = i * size + offSetY;
+function calcCoordinate(row, col, size, offSetX, offSetY) {
+  const x = col * size + offSetX;
+  const y = row * size + offSetY;
   return { x, y };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-  const coordinate = calcCoordinate(i, j, size, offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+  const coordinate = calcCoordinate(row, col, size, offSetX, offSetY);
   r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
