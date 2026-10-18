@@ -30,12 +30,12 @@ function getColor(value) {
   }
 }
 
-function scaleXY(i, j, size) {
-  return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+  return { x: col * size, y: row * size };
 }
 
-function drawPixel(size, i, j, color) {
-  const scale = scaleXY(i, j, size);
+function drawPixel(size, row, col, color) {
+  const scale = scaleXY(row, col, size);
   r.DrawRectangle(scale.x, scale.y, size, size, color);
 }
 
