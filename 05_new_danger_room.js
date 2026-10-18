@@ -15,6 +15,7 @@ function rotateRight90(bitmap) {
         }
         rotatedBitmap.points.push(row);
     }
+
     return rotatedBitmap;
 }
 
@@ -39,26 +40,29 @@ function cropBitmap(bitmap, startX, startY, endX, endY) {
 }
 
 function setup() {
-    const world = {};
-    world.WIDTH = 1000;
-    world.HEIGHT = 300;
-    world.TITLE = "The Danger Room";
-    world.FPS = 60;
+    const world = {
+        WIDTH: 1000,
+        HEIGHT: 300,
+        TITLE: "The Danger Room",
+        FPS: 60,
+    };
 
     const pixelSize = 8;
     const w = wolverine.width * pixelSize;
     const h = wolverine.height * pixelSize;
 
+    const rotatedBitmap = rotateRight90(wolverine);
+    const rotatedBitmap180 = rotateRight90(rotatedBitmap);
+    const rotatedBitmap270 = rotateRight90(rotatedBitmap180);
+
     const bitmapConfig = [
         { bitmap: cropBitmap(wolverine, 0, 0, wolverine.width, wolverine.height), size: pixelSize, x: 10, y: 10 },
         { bitmap: cropBitmap(wolverine, 0, 0, 30, 15), size: pixelSize, x: 20 + w, y: 10 },
-        { bitmap: cropBitmap(rotateRight90(rotateRight90(wolverine)), 0, 0, 30, 15), size: pixelSize, x: 30 + w * 1.5, y: 10 },
+        { bitmap: cropBitmap(rotatedBitmap180, 0, 0, 30, 15), size: pixelSize, x: 30 + w * 1.5, y: 10 },
         { bitmap: cropBitmap(wolverine, 0, 0, 30, 15), size: pixelSize / 2, x: 40 + w * 2, y: 10 },
-        { bitmap: cropBitmap(rotateRight90(wolverine), 15, 15, 30, 30), size: pixelSize / 2, x: 40 + w * 1.75, y: 10 + h * 0.3 },
-        { bitmap: cropBitmap(rotateRight90(wolverine), 0, 0, 15, 30), size: pixelSize, x: 30 + w * 2.35, y: 10 },
-        { bitmap: cropBitmap(rotateRight90(rotateRight90(rotateRight90(wolverine))), 15, 0, 30, 30), size: pixelSize, x: 30 + w * 2.35, y: 20 },
-
-
+        { bitmap: cropBitmap(rotatedBitmap, 15, 15, 30, 30), size: pixelSize / 2, x: 40 + w * 1.75, y: 10 + h * 0.3 },
+        { bitmap: cropBitmap(rotatedBitmap, 0, 0, 15, 30), size: pixelSize, x: 30 + w * 2.35, y: 10 },
+        { bitmap: cropBitmap(rotatedBitmap270, 15, 0, 30, 30), size: pixelSize, x: 30 + w * 2.35, y: 20 },
     ];
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -79,16 +83,16 @@ function getColor(value) {
     };
 }
 
-function scaleXY(i, j, size) {
-    return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+    return { x: col * size, y: row * size };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
     return { x: points.x + offSetX, y: points.y + offSetY };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(scaleXY(i, j, size), offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(scaleXY(row, col, size), offSetX, offSetY);
     r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
