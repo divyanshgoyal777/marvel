@@ -40,16 +40,16 @@ function getColor(value) {
     }
 }
 
-function scaleXY(i, j, size) {
-    return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+    return { x: col * size, y: row * size };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
     return { x: points.x + offSetX, y: points.y + offSetY };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(scaleXY(i, j, size), offSetX, offSetY);
+function drawPixel(row, col, size, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(scaleXY(row, col, size), offSetX, offSetY);
     r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
@@ -57,7 +57,7 @@ function drawBitmap(bitmap, size, x, y) {
     for (let i = 0; i < bitmap.height; i++) {
         for (let j = 0; j < bitmap.width; j++) {
             const color = getColor(bitmap.points[i][j]);
-            drawPixel(size, i, j, color, x, y);
+            drawPixel(i, j, size, color, x, y);
         }
     }
 }
