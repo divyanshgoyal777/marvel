@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function reverseBitmapRows(bitmap) {
+function flipBitmapVertically(bitmap) {
     const newBitmap = {
         height: bitmap.height,
         width: bitmap.width,
@@ -15,22 +15,24 @@ function reverseBitmapRows(bitmap) {
         }
         newBitmap.points.push(row);
     }
+
     return newBitmap;
 }
 
 function setup() {
-    const world = {};
-    world.WIDTH = 1200;
-    world.HEIGHT = 600;
-    world.TITLE = "The Updated Mirror";
-    world.FPS = 60;
+    const world = {
+        WIDTH: 1200,
+        HEIGHT: 600,
+        TITLE: "The Updated Mirror",
+        FPS: 60,
+    };
 
     const pixelSize = 16;
     const w = wolverine.width * pixelSize;
     const h = wolverine.height * pixelSize;
     const gap = 20;
 
-    const mirroredBitmap = reverseBitmapRows(wolverine);
+    const mirroredBitmap = flipBitmapVertically(wolverine);
 
     const bitmapConfig = [
         { bitmap: mirroredBitmap, size: pixelSize, x: 20, y: 20 },
@@ -59,16 +61,16 @@ function getColor(value) {
     };
 }
 
-function scaleXY(i, j, size) {
-    return { x: j * size, y: i * size };
+function scaleXY(row, col, size) {
+    return { x: col * size, y: row * size };
 }
 
 function calcCoordinate(points, offSetX, offSetY) {
     return { x: points.x + offSetX, y: points.y + offSetY };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-    const coordinate = calcCoordinate(scaleXY(i, j, size), offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+    const coordinate = calcCoordinate(scaleXY(row, col, size), offSetX, offSetY);
     r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
