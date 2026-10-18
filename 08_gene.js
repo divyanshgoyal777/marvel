@@ -1,43 +1,50 @@
 const r = require("raylib");
 const { wolverine } = require("./wolverine.js");
 
-function addColor(bitmap, color) {
-  const newBitmap = {
-    height: bitmap.height,
-    width: bitmap.width,
-    points: [],
-    color: color,
-  };
+function getGrayScale(value) {
+  return { r: value, g: value, b: value, a: 255, };
+}
 
-  for (let i = 0; i < bitmap.width; i++) {
-    const row = [];
-    for (let j = 0; j < bitmap.height; j++) {
-      row.push(bitmap.points[i][j]);
-    }
-    newBitmap.points.push(row);
-  }
+function getRedColor(value) {
+  return { r: value, g: 0, b: 0, a: 255 };
+}
 
-  return newBitmap;
+function getGreenColor(value) {
+  return { r: 0, g: value, b: 0, a: 255 };
+}
+
+function getBlueColor(value) {
+  return { r: 0, g: 0, b: value, a: 255 };
+}
+
+function drawRedBitmap(bitmap, size, x, y) {
+  drawBitmap(bitmap, size, x, y, getRedColor);
+}
+
+function drawGreenBitmap(bitmap, size, x, y) {
+  drawBitmap(bitmap, size, x, y, getGreenColor);
+}
+
+function drawBlueBitmap(bitmap, size, x, y) {
+  drawBitmap(bitmap, size, x, y, getBlueColor);
 }
 
 function setup() {
-  const world = {};
-  world.WIDTH = 400;
-  world.HEIGHT = 400;
-  world.TITLE = "The Gene";
-  world.FPS = 60;
+  const world = {
+    WIDTH: 400,
+    HEIGHT: 400,
+    TITLE: "The Gene",
+    FPS: 60,
+  };
 
   const pixelSize = 12;
-  const gap = 20;
-
   const w = wolverine.width * pixelSize;
-  const h = wolverine.height * pixelSize;
 
   const bitmapConfig = [
-    { bitmap: wolverine, size: pixelSize / 2, x: 20, y: 20, },
-    { bitmap: addColor(wolverine, "red"), size: pixelSize / 2, x: 30 + w * 0.5, y: 20, },
-    { bitmap: addColor(wolverine, "green"), size: pixelSize / 2, x: 20, y: 30 + w * 0.5, },
-    { bitmap: addColor(wolverine, "blue"), size: pixelSize / 2, x: 30 + w * 0.5, y: 30 + w * 0.5, }
+    { bitmap: wolverine, size: pixelSize / 2, x: 10, y: 10, draw: drawBitmap },
+    { bitmap: wolverine, size: pixelSize / 2, x: 20 + w * 0.5, y: 10, draw: drawRedBitmap },
+    { bitmap: wolverine, size: pixelSize / 2, x: 10, y: 20 + w * 0.5, draw: drawGreenBitmap },
+    { bitmap: wolverine, size: pixelSize / 2, x: 20 + w * 0.5, y: 20 + w * 0.5, draw: drawBlueBitmap }
   ];
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -50,40 +57,30 @@ function setup() {
   };
 }
 
-function getColor(value, color) {
-  return color ? {
-    r: color === "red" ? value : 0,
-    g: color === "green" ? value : 0,
-    b: color === "blue" ? value : 0,
-    a: 255,
-  } : {
-    r: value, g: value, b: value, a: 255
-  }
-}
-
-function calcCoordinate(i, j, size, offSetX, offSetY) {
-  const x = j * size + offSetX;
-  const y = i * size + offSetY;
+function calcCoordinate(row, col, size, offSetX, offSetY) {
+  const x = col * size + offSetX;
+  const y = row * size + offSetY;
   return { x, y };
 }
 
-function drawPixel(size, i, j, color, offSetX, offSetY) {
-  const coordinate = calcCoordinate(i, j, size, offSetX, offSetY);
+function drawPixel(size, row, col, color, offSetX, offSetY) {
+  const coordinate = calcCoordinate(row, col, size, offSetX, offSetY);
   r.DrawRectangle(coordinate.x, coordinate.y, size, size, color);
 }
 
-function drawBitmap(bitmap, size, x, y, color) {
+function drawBitmap(bitmap, size, x, y, colorFunction = getGrayScale) {
   for (let i = 0; i < bitmap.height; i++) {
     for (let j = 0; j < bitmap.width; j++) {
-      const newColor = getColor(bitmap.points[i][j], bitmap.color);
-      drawPixel(size, i, j, newColor, x, y);
+      const value = bitmap.points[i][j];
+      const color = colorFunction(value);
+      drawPixel(size, i, j, color, x, y);
     }
   }
 }
 
 function drawPattern(bitmapConfig) {
   for (const config of bitmapConfig) {
-    drawBitmap(config.bitmap, config.size, config.x, config.y, config.color);
+    config.draw(config.bitmap, config.size, config.x, config.y);
   }
 }
 
